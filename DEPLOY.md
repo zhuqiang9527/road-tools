@@ -34,6 +34,35 @@ npx wrangler@latest pages deploy dist --project-name road-tools --branch main
 - 如需绑定自有域名，在 Cloudflare Dashboard → Pages → road-tools → Custom domains 添加。
 - 注意：Cloudflare 免费节点在境外，**国内访问偏慢**；要服务国内用户仍需下方备案方案。
 
+### 自动部署（GitHub Actions）
+
+工作流在 [.github/workflows/deploy.yml](./.github/workflows/deploy.yml)：推送到 `main` 自动构建并发布。
+
+一次性配置，四步：
+
+1. **建仓库**：GitHub 新建空仓库（不要勾选 README / .gitignore），然后在本地关联并推送：
+
+   ```powershell
+   cd "E:\049个人网站"
+   git remote add origin https://github.com/你的用户名/仓库名.git
+   git push -u origin main
+   ```
+
+2. **建 API Token**：Cloudflare Dashboard → 右上头像 → My Profile → API Tokens → Create Token →
+   使用模板 **Edit Cloudflare Workers**（含 Pages 编辑权限），Account Resources 选你的账号，
+   Zone Resources 可设为 All zones。创建后**复制一次**保存好。
+
+3. **配 GitHub Secrets**：仓库 → Settings → Secrets and variables → Actions → New repository secret，添加两条：
+
+   | Name | Value |
+   |---|---|
+   | `CLOUDFLARE_API_TOKEN` | 上一步复制的 token |
+   | `CLOUDFLARE_ACCOUNT_ID` | `22ff2fd39c5530267520b8ef4f8e9d23` |
+
+4. 推送后到仓库的 **Actions** 页看运行结果，成功后 https://road-tools.pages.dev 即为最新版本。
+
+> 密钥只保存在 GitHub Secrets 里，不会进入代码库。Token 泄露时到 Cloudflare 立即 Roll/Delete 即可。
+
 ---
 
 ## 1. 域名与备案
